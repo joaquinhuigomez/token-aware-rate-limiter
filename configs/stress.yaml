@@ -1,0 +1,33 @@
+tenants:
+  stress-free-1:
+    max_tokens: 10000
+    burst_multiplier: 1.2
+    tier: free
+  stress-free-2:
+    max_tokens: 10000
+    burst_multiplier: 1.2
+    tier: free
+  stress-basic-1:
+    max_tokens: 50000
+    burst_multiplier: 1.2
+    tier: basic
+  stress-basic-2:
+    max_tokens: 50000
+    burst_multiplier: 1.2
+    tier: basic
+  stress-standard-1:
+    max_tokens: 100000
+    burst_multiplier: 1.5
+    tier: standard
+  stress-standard-2:
+    max_tokens: 100000
+    burst_multiplier: 1.5
+    tier: standard
+  stress-premium-1:
+    max_tokens: 500000
+    burst_multiplier: 2.0
+    tier: premium
+  stress-enterprise-1:
+    max_tokens: 2000000
+    burst_multiplier: 2.0
+    tier: enterprise

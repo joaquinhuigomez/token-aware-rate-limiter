@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="50%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="shieldInner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="tokenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <filter id="softShadow">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#3b82f6" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <!-- Shield body -->
+  <g filter="url(#softShadow)">
+    <path d="M100 18 L170 50 L170 110 Q170 160 100 188 Q30 160 30 110 L30 50 Z" fill="url(#shieldGrad)" stroke="none"/>
+    <path d="M100 28 L160 56 L160 108 Q160 152 100 178 Q40 152 40 108 L40 56 Z" fill="url(#shieldInner)"/>
+  </g>
+  <!-- Token circle in center -->
+  <circle cx="100" cy="100" r="28" fill="none" stroke="url(#tokenGrad)" stroke-width="3" filter="url(#glow)"/>
+  <circle cx="100" cy="100" r="20" fill="none" stroke="url(#tokenGrad)" stroke-width="1.5" opacity="0.6"/>
+  <!-- T letter for Token -->
+  <text x="100" y="108" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="28" fill="url(#tokenGrad)">T</text>
+  <!-- Eyes -->
+  <ellipse cx="82" cy="72" rx="8" ry="9" fill="#e0f2fe" rx="8"/>
+  <ellipse cx="118" cy="72" rx="8" ry="9" fill="#e0f2fe"/>
+  <circle cx="84" cy="71" r="4" fill="#0f172a"/>
+  <circle cx="120" cy="71" r="4" fill="#0f172a"/>
+  <!-- Eye shine -->
+  <circle cx="86" cy="69" r="1.5" fill="#fff"/>
+  <circle cx="122" cy="69" r="1.5" fill="#fff"/>
+  <!-- Friendly mouth -->
+  <path d="M88 82 Q100 94 112 82" stroke="#60a5fa" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- Shield edge highlights -->
+  <path d="M100 18 L170 50" stroke="#60a5fa" stroke-width="1" opacity="0.5" fill="none"/>
+  <path d="M100 18 L30 50" stroke="#60a5fa" stroke-width="1" opacity="0.5" fill="none"/>
+  <!-- Data flow lines around shield -->
+  <g opacity="0.4" filter="url(#glow)">
+    <line x1="20" y1="90" x2="28" y2="90" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12" y1="110" x2="26" y2="110" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+    <line x1="16" y1="130" x2="30" y2="126" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+    <line x1="172" y1="90" x2="180" y2="90" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+    <line x1="174" y1="110" x2="188" y2="110" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+    <line x1="170" y1="126" x2="184" y2="130" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <!-- Small token dots orbiting -->
+  <circle cx="50" cy="45" r="3" fill="#3b82f6" opacity="0.6"/>
+  <circle cx="150" cy="45" r="3" fill="#2dd4bf" opacity="0.6"/>
+  <circle cx="24" cy="75" r="2" fill="#60a5fa" opacity="0.4"/>
+  <circle cx="176" cy="75" r="2" fill="#60a5fa" opacity="0.4"/>
+</svg>

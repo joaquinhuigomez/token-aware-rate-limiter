@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRL — Token Rate Limiter for LLM APIs</title>
+    <meta name="description" content="Token-aware rate limiting for LLM APIs. Lightweight. Visual. Fair. Open source.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0e27;
+            --bg-card: rgba(255,255,255,0.04);
+            --bg-card-hover: rgba(255,255,255,0.07);
+            --border: rgba(255,255,255,0.08);
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59,130,246,0.15);
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --teal: #14b8a6;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(59,130,246,0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(20,184,166,0.04) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+        /* Nav */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-brand { display: flex; align-items: center; gap: 12px; }
+        .nav-brand svg { height: 28px; }
+        .nav-brand span { font-weight: 700; font-size: 18px; color: var(--text); }
+        .nav-links { display: flex; gap: 24px; align-items: center; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--text); }
+        .nav-links .btn-github {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 16px; border-radius: 8px;
+            background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+            color: var(--text); font-size: 13px; font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links .btn-github:hover { background: rgba(255,255,255,0.12); }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 100px 0 80px;
+            position: relative;
+        }
+        .hero-mascot {
+            width: 120px; height: 120px; margin: 0 auto 32px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .hero h1 {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--text) 0%, var(--accent) 50%, var(--teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .btn-primary {
+            padding: 12px 28px; border-radius: 10px;
+            background: var(--accent); color: white;
+            font-weight: 600; font-size: 15px;
+            text-decoration: none; border: none; cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 30px rgba(59,130,246,0.25); }
+        .btn-secondary {
+            padding: 12px 28px; border-radius: 10px;
+            background: var(--bg-card); color: var(--text);
+            font-weight: 600; font-size: 15px;
+            text-decoration: none; border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .btn-secondary:hover { background: var(--bg-card-hover); }
+
+        /* Features */
+        .features { padding: 80px 0; }
+        .features h2 {
+            text-align: center; font-size: 32px; font-weight: 700; margin-bottom: 48px;
+        }
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            padding: 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            transition: all 0.2s;
+        }
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(59,130,246,0.2);
+            transform: translateY(-2px);
+        }
+        .feature-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; margin-bottom: 16px;
+        }
+        .feature-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+        .feature-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+
+        /* Architecture */
+        .architecture { padding: 80px 0; }
+        .architecture h2 { text-align: center; font-size: 32px; font-weight: 700; margin-bottom: 48px; }
+        .arch-diagram {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 40px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.8;
+            overflow-x: auto;
+            white-space: pre;
+            text-align: center;
+        }
+
+        /* Quickstart */
+        .quickstart { padding: 80px 0; }
+        .quickstart h2 { text-align: center; font-size: 32px; font-weight: 700; margin-bottom: 48px; }
+        .code-block {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px 28px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            overflow-x: auto;
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .code-block .comment { color: #6b7280; }
+        .code-block .cmd { color: var(--green); }
+        .code-block .url { color: var(--accent); }
+        .copy-btn {
+            position: absolute; top: 12px; right: 12px;
+            background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+            color: var(--text-muted); border-radius: 6px;
+            padding: 4px 10px; font-size: 12px; cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover { background: rgba(255,255,255,0.12); color: var(--text); }
+
+        /* Comparison */
+        .comparison { padding: 80px 0; }
+        .comparison h2 { text-align: center; font-size: 32px; font-weight: 700; margin-bottom: 16px; }
+        .comparison .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 48px; font-size: 16px; }
+        .comparison-table {
+            width: 100%; border-collapse: collapse;
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 14px; overflow: hidden;
+        }
+        .comparison-table th {
+            padding: 14px 20px; text-align: left; font-size: 13px;
+            font-weight: 600; color: var(--text-muted);
+            background: rgba(0,0,0,0.3); border-bottom: 1px solid var(--border);
+        }
+        .comparison-table td {
+            padding: 12px 20px; font-size: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .comparison-table tr:last-child td { border-bottom: none; }
+        .check { color: var(--green); }
+        .cross { color: var(--red); opacity: 0.5; }
+        .trl-col { color: var(--accent); font-weight: 600; }
+
+        /* Footer */
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 640px) {
+            .hero { padding: 60px 0 40px; }
+            .hero-mascot { width: 80px; height: 80px; }
+            .features, .architecture, .quickstart, .comparison { padding: 48px 0; }
+            .nav-links a:not(.btn-github) { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="nav-brand">
+                <svg viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs><linearGradient id="lg" x1="0" y1="0" x2="120" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#3b82f6"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
+                    <text x="0" y="26" font-family="Inter,sans-serif" font-weight="800" font-size="28" fill="url(#lg)">TRL</text>
+                </svg>
+                <span>Token Rate Limiter</span>
+            </div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#quickstart">Quickstart</a>
+                <a href="https://github.com/joaquin/token-aware-rate-limiter" class="btn-github">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <div class="hero-mascot">
+                <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="shield-grad" x1="20" y1="10" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#3b82f6"/><stop offset="1" stop-color="#14b8a6"/>
+                        </linearGradient>
+                        <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    </defs>
+                    <path d="M60 10 L100 30 L100 65 C100 85 80 105 60 112 C40 105 20 85 20 65 L20 30 Z" fill="url(#shield-grad)" opacity="0.15" stroke="url(#shield-grad)" stroke-width="2"/>
+                    <circle cx="45" cy="52" r="5" fill="#e2e8f0"/>
+                    <circle cx="75" cy="52" r="5" fill="#e2e8f0"/>
+                    <circle cx="45" cy="52" r="2.5" fill="#0a0e27"/>
+                    <circle cx="75" cy="52" r="2.5" fill="#0a0e27"/>
+                    <path d="M48 68 Q60 78 72 68" stroke="#e2e8f0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <text x="60" y="45" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="14" fill="url(#shield-grad)" filter="url(#glow)">T</text>
+                    <circle cx="60" cy="20" r="3" fill="#3b82f6" opacity="0.6"><animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite"/></circle>
+                </svg>
+            </div>
+            <h1>Token-aware rate limiting<br>for LLM APIs</h1>
+            <p>Lightweight. Visual. Fair. A standalone rate limiter with a real-time dashboard — not a full gateway.</p>
+            <div class="hero-actions">
+                <a href="#quickstart" class="btn-primary">Get Started</a>
+                <a href="index.html?demo" class="btn-secondary">Live Demo</a>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <h2>Why TRL</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:rgba(59,130,246,0.1);">&#x1F3AF;</div>
+                    <h3>Token-Aware</h3>
+                    <p>Rate limits by tokens per minute, not just requests. A 128k-token request and a 128-token request are treated proportionally.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:rgba(16,185,129,0.1);">&#x1F465;</div>
+                    <h3>Multi-Tenant</h3>
+                    <p>Per-tenant buckets with configurable tiers. One tenant's burst doesn't starve others. Jain's fairness index built in.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:rgba(245,158,11,0.1);">&#x1F4CA;</div>
+                    <h3>Real-Time Dashboard</h3>
+                    <p>Live bucket levels, token flow timelines, rejection heatmaps. WebSocket-powered, updates every second.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:rgba(20,184,166,0.1);">&#x26A1;</div>
+                    <h3>Redis + Lua Atomic</h3>
+                    <p>Zero race conditions. Token bucket state managed by atomic Redis Lua scripts. Sub-5ms overhead.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:rgba(239,68,68,0.1);">&#x1F4E6;</div>
+                    <h3>Standalone</h3>
+                    <p>Not a gateway. Use as a middleware, sidecar, or standalone API. Docker Compose up and you're running.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon" style="background:rgba(139,92,246,0.1);">&#x1F4C8;</div>
+                    <h3>Prometheus Metrics</h3>
+                    <p>/metrics endpoint with per-tenant token consumption, rejection rates, and request counts.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="architecture" id="architecture">
+            <h2>Architecture</h2>
+            <div class="arch-diagram">
+Client Request
+      │
+      ▼
+┌─────────────────┐     ┌──────────────────────┐
+│   FastAPI        │────▶│  Redis               │
+│   /consume       │     │  Lua Script (atomic)  │
+│   /tenants       │◀────│  Token Bucket State   │
+│   /metrics       │     └──────────────────────┘
+└────────┬────────┘
+         │
+    WebSocket /ws
+         │
+         ▼
+┌─────────────────┐
+│   Dashboard      │
+│   Chart.js       │
+│   Real-time      │
+└─────────────────┘</div>
+        </section>
+
+        <section class="quickstart" id="quickstart">
+            <h2>Quickstart</h2>
+            <div class="code-block">
+                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.querySelector('code').textContent)">Copy</button>
+                <code><span class="comment"># Clone and start</span>
+<span class="cmd">git clone</span> https://github.com/joaquin/token-aware-rate-limiter
+<span class="cmd">cd</span> token-aware-rate-limiter
+<span class="cmd">docker compose up</span>
+
+<span class="comment"># Open dashboard</span>
+<span class="cmd">open</span> <span class="url">http://localhost:8000/dashboard</span>
+
+<span class="comment"># Run test harness</span>
+<span class="cmd">python3 -m</span> harness.runner --config configs/openclaw_4agents.yaml --scenario all</code>
+            </div>
+        </section>
+
+        <section class="comparison">
+            <h2>How TRL Compares</h2>
+            <p class="subtitle">Purpose-built for the gap between "full gateway" and "bare library"</p>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th class="trl-col">TRL</th>
+                        <th>LiteLLM</th>
+                        <th>openlimit</th>
+                        <th>LLMRateLimiter</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Token-aware (TPM)</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                    </tr>
+                    <tr>
+                        <td>Multi-tenant</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="cross">&#10007;</td>
+                    </tr>
+                    <tr>
+                        <td>Visual dashboard</td>
+                        <td class="check">&#10003;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="cross">&#10007;</td>
+                    </tr>
+                    <tr>
+                        <td>Standalone (no gateway)</td>
+                        <td class="check">&#10003;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                    </tr>
+                    <tr>
+                        <td>Redis-backed</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                    </tr>
+                    <tr>
+                        <td>Prometheus metrics</td>
+                        <td class="check">&#10003;</td>
+                        <td class="check">&#10003;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="cross">&#10007;</td>
+                    </tr>
+                    <tr>
+                        <td>Fairness index</td>
+                        <td class="check">&#10003;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="cross">&#10007;</td>
+                    </tr>
+                    <tr>
+                        <td>Test harness</td>
+                        <td class="check">&#10003;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="cross">&#10007;</td>
+                        <td class="cross">&#10007;</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <footer>
+            <p>Built by <a href="https://joaquinh.com">Joaquin</a> &middot; <a href="https://github.com/joaquin/token-aware-rate-limiter">GitHub</a> &middot; MIT License</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Token Rate Limiter — Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="dashboard">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <img src="logo.svg" alt="TRL" class="header-logo">
+        <div class="header-divider"></div>
+        <span class="header-title">Token Rate Limiter</span>
+      </div>
+      <div class="header-right">
+        <div class="connection-status disconnected" id="connectionStatus">
+          <span class="connection-dot"></span>
+          <span class="connection-label">Disconnected</span>
+        </div>
+        <div class="mascot-container calm" id="mascotContainer">
+          <img src="mascot.svg" alt="Gatekeeper" class="mascot" id="mascot">
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Stats -->
+    <section class="hero-stats" id="heroStats">
+      <div class="card stat-card">
+        <div class="stat-label">Total TPM</div>
+        <div class="stat-value accent" id="statTpm">
+          <span class="counter-animate" data-target="0">0</span>
+        </div>
+        <div class="stat-change" id="statTpmChange">&mdash;</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Active Tenants</div>
+        <div class="stat-value" id="statTenants">
+          <span class="counter-animate" data-target="0">0</span>
+        </div>
+        <div class="stat-change" id="statTenantsChange">&mdash;</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Fairness Index</div>
+        <div class="stat-value success" id="statFairness">
+          <span class="counter-animate" data-target="0">0.00</span>
+        </div>
+        <div class="stat-change" id="statFairnessChange">&mdash;</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Uptime</div>
+        <div class="stat-value" id="statUptime">
+          <span class="counter-animate" data-target="0">0<span class="stat-unit">s</span></span>
+        </div>
+        <div class="stat-change" id="statUptimeChange">&mdash;</div>
+      </div>
+    </section>
+
+    <!-- Main 2x2 Grid -->
+    <div class="main-grid">
+
+      <!-- Live Bucket Levels -->
+      <div class="card panel" id="bucketPanel">
+        <div class="panel-header">
+          <span class="panel-title">Live Bucket Levels</span>
+          <span class="panel-badge">REAL-TIME</span>
+        </div>
+        <div class="gauge-grid" id="gaugeGrid">
+          <!-- Gauges injected by JS -->
+        </div>
+      </div>
+
+      <!-- Token Flow Timeline -->
+      <div class="card panel">
+        <div class="panel-header">
+          <span class="panel-title">Token Flow Timeline</span>
+          <span class="panel-badge">5 MIN WINDOW</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Rejection Heatmap -->
+      <div class="card panel full-width">
+        <div class="panel-header">
+          <span class="panel-title">Rejection Heatmap</span>
+          <span class="panel-badge">LAST 60 TICKS</span>
+        </div>
+        <div class="heatmap-container" id="heatmapContainer">
+          <!-- Heatmap rendered by JS -->
+        </div>
+        <div class="heatmap-legend">
+          <span class="heatmap-legend-label">0%</span>
+          <div class="heatmap-legend-scale">
+            <div class="heatmap-legend-cell" style="background: rgba(59, 130, 246, 0.1)"></div>
+            <div class="heatmap-legend-cell" style="background: rgba(59, 130, 246, 0.3)"></div>
+            <div class="heatmap-legend-cell" style="background: rgba(245, 158, 11, 0.5)"></div>
+            <div class="heatmap-legend-cell" style="background: rgba(239, 68, 68, 0.7)"></div>
+            <div class="heatmap-legend-cell" style="background: rgba(239, 68, 68, 1)"></div>
+          </div>
+          <span class="heatmap-legend-label">100%</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tenant Cards -->
+    <section class="tenant-cards-section">
+      <div class="section-title">Tenants</div>
+      <div class="tenant-cards-grid" id="tenantCardsGrid">
+        <!-- Tenant cards injected by JS -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Connecting overlay -->
+  <div class="connecting-overlay visible" id="connectingOverlay">
+    <div class="connecting-spinner"></div>
+    <span class="connecting-text">Connecting to server&hellip;</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+tenants:
+  agent-coach:
+    max_tokens: 100000
+    burst_multiplier: 1.5
+    tier: standard
+  agent-builder:
+    max_tokens: 100000
+    burst_multiplier: 1.5
+    tier: standard
+  agent-grandma:
+    max_tokens: 50000
+    burst_multiplier: 1.2
+    tier: basic
+  agent-family:
+    max_tokens: 50000
+    burst_multiplier: 1.2
+    tier: basic
